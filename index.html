@@ -92,6 +92,8 @@ nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padd
 @keyframes rise{from{transform:translateY(-110px) scaleY(.15)}to{transform:none}}
 @keyframes tw{50%{opacity:.25}}
 @keyframes smoke{to{transform:translateY(-26px);opacity:0}}
+.vid{width:min(100%,60vh);margin:0 auto;border:4px solid var(--ink);box-shadow:4px 4px 0 var(--lilac);background:#000;line-height:0}
+.vid video{display:block;width:100%;height:auto}
 @media (max-width:600px){.garden{grid-template-columns:repeat(5,1fr)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.fl{display:none}}
 </style>
@@ -128,10 +130,10 @@ letter:['Dear Mum,','Fifty years of you, and the world is warmer for every one o
 sign:'With all my love',
 mem:[['Kitchen magic','Somehow, home always smells better when you are cooking.',POT],['Your laugh','The kind that makes everyone else start laughing too.',FACE],['Always there','Every call, every worry, every little win: you were there.',HOUSE],['Little rules','The ones we pretended to ignore and quietly followed.',LIST],['Festival days','Getting ready together, and the house full of noise and joy.',DIYA],['Quiet moments','A cup of tea, a small chat, and everything feels okay.',CUP]],
 why:['You make every house a home.','You listen, even when I ramble.','You are stronger than you think.','Your hugs fix things.','You celebrate my wins louder than I do.','You never stopped believing in me.','You make the best comfort food.','Your advice is annoyingly right.','You taught me to be kind.','You notice the small things.','You worry because you care.','Your laugh is contagious.','You put family first.','You are braver than you admit.','You make ordinary days special.','You forgive quickly.','You always have time for me.','Your wishes follow me everywhere.','You taught me right from wrong.','You make festivals feel magical.','You are my first teacher.','You never let me go hungry.','You know when something is wrong.','You keep our traditions alive.','You are generous with everything.','Your smile lights up a room.','You are patient when I am not.','You say “call me when you reach.”','You remember what I like.','You made sacrifices quietly.','You are the heart of the family.','You give the best blessings.','You make me feel safe.','Your stories make me laugh.','You keep going on tough days.','You love without keeping score.','You stay young at heart.','You are my biggest cheerleader.','You always save me a share.','You make waiting at the door feel like love.','You are thoughtful with gifts.','You pass on your wisdom gently.','You face change with grace.','You are creative in the kitchen and beyond.','You make people feel welcome.','You deserve rest and joy.','You are loved more than you know.','You are simply the best Mum.','You are fifty and fabulous.','You are my favourite person.']};
-var NAMES=['Welcome','Memories','Love Mail','Reasons Garden','Make a Wish','Finale'],KEY='mums-magical-50:chapter';
+var NAMES=['Welcome','Memories','Love Mail','Reasons Garden','Make a Wish','Birthday Candles','For You, Mum'],KEY='mums-magical-50:chapter';
 var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var $=function(i){return document.getElementById(i)},stage=$('stage'),title=$('title'),first=true,ch=0;
-try{var n0=Number(localStorage.getItem(KEY));if(Number.isInteger(n0)&&n0>=0&&n0<6)ch=n0}catch(e){}
+try{var n0=Number(localStorage.getItem(KEY));if(Number.isInteger(n0)&&n0>=0&&n0<7)ch=n0}catch(e){}
 
 function spr(rows,pal){var r='',w=rows[0].length;pal=pal||PAL;rows.forEach(function(row,y){for(var x=0;x<w;x++){var c=row[x];if(c!=='.'&&pal[c])r+='<rect class="c-'+c+'" x="'+x+'" y="'+y+'" width="1.02" height="1.02" fill="'+pal[c]+'"/>'}});return '<svg viewBox="0 0 '+w+' '+rows.length+'" shape-rendering="crispEdges" aria-hidden="true">'+r+'</svg>'}
 function heart(s){return '<span style="display:inline-block;width:'+7*s+'px">'+spr(HEART,{'#':'#e8648b'})+'</span>'}
@@ -215,11 +217,17 @@ function finale(){var left=50,h='';
   stage.insertAdjacentHTML('beforeend','<div class="center"><button class="btn ghost" id="relight">Light them again</button></div>');$('relight').onclick=finale;
   for(var j=0;j<8;j++){await wait(260);if(!hex.isConnected)return;pop(innerWidth*(.15+Math.random()*.7),innerHeight*(.15+Math.random()*.5),30,4.5)}}}
 
-var VIEWS=[welcome,memories,mail,reasons,wish,finale];
+function video(){stage.innerHTML='<div class="center"><div class="vid" id="vid"><video id="mv" src="mum50me.mp4" loop playsinline preload="auto"></video></div><button class="btn ghost" id="snd" hidden>Tap for sound</button><p class="lead" id="vmsg" hidden>Video not found. Keep mum50me.mp4 in the same folder as index.html.</p></div>';
+ var v=$('mv'),b=$('snd');
+ v.addEventListener('loadedmetadata',function(){if(v.videoHeight)$('vid').style.width='min(100%,'+(68*v.videoWidth/v.videoHeight)+'vh)'});
+ v.addEventListener('error',function(){$('vid').hidden=true;$('vmsg').hidden=false});
+ var p=v.play();if(p)p.catch(function(){v.muted=true;var q=v.play();if(q)q.catch(function(){});b.hidden=false});
+ b.onclick=function(){v.muted=false;v.play();b.hidden=true}}
+var VIEWS=[welcome,memories,mail,reasons,wish,finale,video];
 function go(i){ch=i;try{localStorage.setItem(KEY,String(i))}catch(e){}
  title.textContent=i===0?'Mum’s Magical '+C.age:NAMES[i];
  stage.style.animation='none';void stage.offsetWidth;stage.style.animation='';
- VIEWS[i]();$('back').disabled=i===0;$('next').disabled=i===5;
+ VIEWS[i]();$('back').disabled=i===0;$('next').disabled=i===6;
  document.querySelectorAll('.dot').forEach(function(d,j){d.classList.toggle('on',j===i);d.setAttribute('aria-current',String(j===i))});
  if(first)first=false;else title.focus()}
 $('dots').innerHTML=NAMES.map(function(n,i){return '<li><button class="dot" aria-label="'+n+'" data-i="'+i+'"></button></li>'}).join('');
